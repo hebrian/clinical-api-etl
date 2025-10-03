@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { ETLService } from '../services/etl.service';
 import { successResponse, errorResponse } from '../utils/response';
+import { NotFoundError, UpstreamUnavailableError } from '../services/etl.service';  // Import custom errors
 
 export class ETLController {
   private etlService: ETLService;
@@ -54,9 +55,36 @@ export class ETLController {
   //  * Get ETL job status
   //  * GET /api/etl/jobs/:id/status
   //  */
-  // getJobStatus = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-  //   // Implementation needed by candidate
-  //   // Should integrate with ETL service to get real-time status
-  //   // Handle error cases (invalid job ID, connection issues)
-  // };
+  getJobStatus = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    // Implementation needed by candidate
+    // Should integrate with ETL service to get real-time status
+    // Handle error cases (invalid job ID, connection issues)
+
+    try {
+      const { id } = req.params;
+
+      if (!id) {
+        errorResponse(res, 'Missing job ID', 400);
+        return;
+      }
+
+      // Call service to get job status
+      const status = await this.etlService.getJobStatus(id);
+      successResponse(res, status, 'Job status retrieved successfully');
+    }
+    catch (error) {
+      // Map custom errors to appropriate HTTP responses
+      if (error instanceof NotFoundError) {
+        errorResponse(res, error.message, 404);
+        return;
+      }
+      if (error instanceof UpstreamUnavailableError) {
+        errorResponse(res, 'ETL service is unavailable', 502);
+        return;
+      }
+
+      // Generic error handling
+      next(error);
+    }
+  };
 }
