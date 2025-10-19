@@ -98,3 +98,22 @@ CREATE INDEX IF NOT EXISTS idx_clinical_measurements_timestamp ON clinical_measu
 -- ETL Jobs indexes
 CREATE INDEX IF NOT EXISTS idx_etl_jobs_status ON etl_jobs(status);
 CREATE INDEX IF NOT EXISTS idx_etl_jobs_created_at ON etl_jobs(created_at);
+
+--For participant’s history
+CREATE INDEX IF NOT EXISTS idx_pm_part_time
+  ON processed_measurements (participant_id, measured_at DESC);
+CREATE INDEX IF NOT EXISTS idx_pm_part_type_time
+  ON processed_measurements (participant_id, measurement_type, measured_at DESC);
+-- If often filter by study & time (dashboards, cohorts)
+CREATE INDEX IF NOT EXISTS idx_pm_study_time
+  ON processed_measurements (study_id, measured_at DESC);
+-- If site filtering is common
+CREATE INDEX IF NOT EXISTS idx_pm_site
+  ON processed_measurements (site_id);
+
+-- PK(measurement_id, component) already indexes measurement_id.
+-- To query things like “all systolic values” across many measurements:
+CREATE INDEX IF NOT EXISTS idx_pmv_component
+  ON processed_measurement_values (component);
+CREATE INDEX IF NOT EXISTS idx_pmv_value 
+  ON processed_measurement_values (value);
